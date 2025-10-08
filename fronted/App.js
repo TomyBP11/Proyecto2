@@ -1,34 +1,34 @@
 import React, { useState } from 'react';
-import { NavigationContainer } from '@react-navigation/native';
-import { createStackNavigator } from '@react-navigation/stack';
 import { 
   Text, 
   TextInput, 
-  Button, 
   View, 
   StyleSheet, 
-  TouchableOpacity,
-  Alert,
-  Platform 
+  TouchableOpacity, 
+  Alert, 
+  Platform, 
+  SafeAreaView,
+  StatusBar,
+  ScrollView
 } from 'react-native';
+import { NavigationContainer } from '@react-navigation/native';
+import { createStackNavigator } from '@react-navigation/stack';
 import axios from 'axios';
 import User from './User';
 import ListaUsuariosScreen from './ListaUsuariosScreen';
 
 const Stack = createStackNavigator();
 
-// CONFIGURACIÓN AUTOMÁTICA DE URL
 const getBaseURL = () => {
   if (Platform.OS === 'web') {
     return 'http://localhost:3001';
   } else {
-    return 'http://10.159.204.177:3001'; 
+    return 'http://192.168.1.145:3001';
   }
 };
 
 const API_BASE_URL = getBaseURL();
 
-// Componente de Login
 function LoginScreen({ navigation }) {
   const [correo, setCorreo] = useState('');
   const [contrasena, setContrasena] = useState('');
@@ -44,10 +44,7 @@ function LoginScreen({ navigation }) {
         contrasena,
       });
 
-      console.log('Respuesta del backend:', response.data);
-
       if (response.data.success) {
-        // Navegar a la pantalla de usuario con los datos
         navigation.replace('User', { user: response.data.user });
       } else {
         Alert.alert('Error', response.data.message);
@@ -68,8 +65,6 @@ function LoginScreen({ navigation }) {
         tipo_usuario: tipoUsuario
       });
 
-      console.log('Respuesta del registro:', response.data);
-
       if (response.data.success) {
         Alert.alert('Éxito', `Registro Exitoso: Bienvenido, ${nombre}`);
         setEsRegistro(false);
@@ -87,99 +82,241 @@ function LoginScreen({ navigation }) {
   };
 
   return (
-    <View style={styles.container}>
-      <View style={styles.card}>
-        <Text style={styles.title}>
-          {esRegistro ? 'Crear cuenta' : 'Iniciar sesión'}
-        </Text>
+    <SafeAreaView style={styles.safe}>
+      <StatusBar barStyle="dark-content" />
+      <View style={styles.bgTop} />
+      <View style={styles.bgBottom} />
 
-        {esRegistro && (
-          <>
-            <Text style={styles.label}>Nombre</Text>
+      <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', alignItems: 'center' }}>
+        <View style={styles.wrapper}>
+          <View style={styles.header}>
+            <Text style={styles.brand}>SaludPlus</Text>
+            <Text style={styles.subtitle}>
+              {esRegistro ? 'Crea tu cuenta' : 'Bienvenido de nuevo'}
+            </Text>
+          </View>
+
+          <View style={styles.card}>
+            <Text style={styles.title}>
+              {esRegistro ? 'Registro de usuario' : 'Iniciar sesión'}
+            </Text>
+
+            {esRegistro && (
+              <>
+                <Text style={styles.label}>Nombre</Text>
+                <TextInput
+                  style={styles.input}
+                  placeholder="Nombre"
+                  value={nombre}
+                  onChangeText={setNombre}
+                />
+                <Text style={styles.label}>Apellido</Text>
+                <TextInput
+                  style={styles.input}
+                  placeholder="Apellido"
+                  value={apellido}
+                  onChangeText={setApellido}
+                />
+              </>
+            )}
+
+            <Text style={styles.label}>Correo electrónico</Text>
             <TextInput
               style={styles.input}
-              placeholder="Nombre"
-              value={nombre}
-              onChangeText={setNombre}
+              placeholder="Correo"
+              value={correo}
+              onChangeText={setCorreo}
+              keyboardType="email-address"
+              autoCapitalize="none"
             />
-            <Text style={styles.label}>Apellido</Text>
+
+            <Text style={styles.label}>Contraseña</Text>
             <TextInput
               style={styles.input}
-              placeholder="Apellido"
-              value={apellido}
-              onChangeText={setApellido}
+              placeholder="Contraseña"
+              value={contrasena}
+              onChangeText={setContrasena}
+              secureTextEntry
             />
-          </>
-        )}
 
-        <Text style={styles.label}>Correo</Text>
-        <TextInput
-          style={styles.input}
-          placeholder="Correo"
-          value={correo}
-          onChangeText={setCorreo}
-          keyboardType="email-address"
-          autoCapitalize="none"
-        />
-        <Text style={styles.label}>Contraseña</Text>
-        <TextInput
-          style={styles.input}
-          placeholder="Contraseña"
-          value={contrasena}
-          onChangeText={setContrasena}
-          secureTextEntry
-        />
+            {esRegistro && (
+              <>
+                <Text style={styles.label}>Tipo de usuario</Text>
+                <View style={styles.radioContainer}>
+                  <TouchableOpacity 
+                    style={styles.radioButton}
+                    onPress={() => setTipoUsuario('paciente')}
+                  >
+                    <View style={styles.radioCircle}>
+                      {tipoUsuario === 'paciente' && <View style={styles.selectedRb} />}
+                    </View>
+                    <Text style={styles.radioText}>Paciente</Text>
+                  </TouchableOpacity>
 
-        {esRegistro && (
-          <>
-            <Text style={styles.label}>Tipo de usuario</Text>
-            <View style={styles.radioContainer}>
-              <TouchableOpacity 
-                style={styles.radioButton}
-                onPress={() => setTipoUsuario('paciente')}
-              >
-                <View style={styles.radioCircle}>
-                  {tipoUsuario === 'paciente' && <View style={styles.selectedRb} />}
+                  <TouchableOpacity 
+                    style={styles.radioButton}
+                    onPress={() => setTipoUsuario('medico')}
+                  >
+                    <View style={styles.radioCircle}>
+                      {tipoUsuario === 'medico' && <View style={styles.selectedRb} />}
+                    </View>
+                    <Text style={styles.radioText}>Médico</Text>
+                  </TouchableOpacity>
                 </View>
-                <Text style={styles.radioText}>Paciente</Text>
-              </TouchableOpacity>
+              </>
+            )}
 
-              <TouchableOpacity 
-                style={styles.radioButton}
-                onPress={() => setTipoUsuario('medico')}
-              >
-                <View style={styles.radioCircle}>
-                  {tipoUsuario === 'medico' && <View style={styles.selectedRb} />}
-                </View>
-                <Text style={styles.radioText}>Médico</Text>
-              </TouchableOpacity>
+            <View style={styles.actions}>
+              <PrimaryButton 
+                text={esRegistro ? 'Registrarse' : 'Iniciar sesión'} 
+                onPress={esRegistro ? handleRegistro : handleLogin} 
+              />
             </View>
-          </>
-        )}
 
-        <View style={styles.buttonContainer}>
-          <Button 
-            title={esRegistro ? "Registrarse" : "Iniciar sesión"} 
-            onPress={esRegistro ? handleRegistro : handleLogin} 
-          />
+            <TouchableOpacity 
+              style={styles.switchButton}
+              onPress={() => setEsRegistro(!esRegistro)}
+            >
+              <Text style={styles.switchText}>
+                {esRegistro 
+                  ? "¿Ya tienes cuenta? Inicia sesión" 
+                  : "¿No tienes cuenta? Regístrate"}
+              </Text>
+            </TouchableOpacity>
+          </View>
+          <Text style={styles.footer}>© 2025 SaludPlus • Datos protegidos</Text>
         </View>
-
-        <TouchableOpacity 
-          style={styles.switchButton}
-          onPress={() => setEsRegistro(!esRegistro)}
-        >
-          <Text style={styles.switchText}>
-            {esRegistro 
-              ? "¿Ya tienes cuenta? Inicia sesión" 
-              : "¿No tienes cuenta? Regístrate"}
-          </Text>
-        </TouchableOpacity>
-      </View>
-    </View>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
-// Componente principal con navegación
+/* ---------- Botón Primario ---------- */
+function PrimaryButton({ text, onPress }) {
+  return (
+    <TouchableOpacity style={styles.primaryBtn} onPress={onPress} activeOpacity={0.88}>
+      <Text style={styles.primaryBtnText}>{text}</Text>
+    </TouchableOpacity>
+  );
+}
+
+/* ---------- Estilos visuales SaludPlus ---------- */
+const COLORS = {
+  bg: '#F6FAFC',
+  mint: '#22C3A6',
+  teal: '#0EA5A8',
+  dark: '#0F172A',
+  text: '#1F2A44',
+  muted: '#6B7A90',
+  white: '#FFFFFF',
+  card: 'rgba(255,255,255,0.9)',
+  glassBorder: 'rgba(255,255,255,0.6)'
+};
+
+const styles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: COLORS.bg },
+  bgTop: {
+    position: 'absolute',
+    top: -140,
+    right: -120,
+    width: 340,
+    height: 340,
+    borderRadius: 170,
+    backgroundColor: COLORS.mint,
+    opacity: 0.18
+  },
+  bgBottom: {
+    position: 'absolute',
+    bottom: -160,
+    left: -140,
+    width: 380,
+    height: 380,
+    borderRadius: 190,
+    backgroundColor: COLORS.teal,
+    opacity: 0.15
+  },
+  wrapper: { flex: 1, paddingHorizontal: 24, paddingVertical: 40, width: '100%', maxWidth: 480 },
+  header: { alignItems: 'center', marginBottom: 18 },
+  brand: { fontSize: 24, fontWeight: '800', color: COLORS.text },
+  subtitle: { fontSize: 14, color: COLORS.muted, marginTop: 2 },
+  card: {
+    width: '100%',
+    backgroundColor: COLORS.card,
+    borderRadius: 22,
+    padding: 22,
+    borderWidth: 1,
+    borderColor: COLORS.glassBorder,
+    shadowColor: COLORS.dark,
+    shadowOpacity: 0.1,
+    shadowOffset: { width: 0, height: 14 },
+    shadowRadius: 24,
+    elevation: 6
+  },
+  title: {
+    fontSize: 20,
+    fontWeight: '800',
+    color: COLORS.text,
+    textAlign: 'center',
+    marginBottom: 20
+  },
+  label: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: COLORS.text,
+    marginBottom: 6
+  },
+  input: {
+    height: 48,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    backgroundColor: COLORS.white,
+    fontSize: 15,
+    marginBottom: 12
+  },
+  radioContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    marginBottom: 10,
+    marginTop: 6
+  },
+  radioButton: {
+    flexDirection: 'row',
+    alignItems: 'center'
+  },
+  radioCircle: {
+    height: 20,
+    width: 20,
+    borderRadius: 10,
+    borderWidth: 2,
+    borderColor: COLORS.teal,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 8
+  },
+  selectedRb: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: COLORS.teal
+  },
+  radioText: { fontSize: 15, color: COLORS.text },
+  actions: { marginTop: 14 },
+  primaryBtn: {
+    height: 50,
+    borderRadius: 14,
+    backgroundColor: COLORS.teal,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 8
+  },
+  primaryBtnText: { color: COLORS.white, fontSize: 16, fontWeight: '800' },
+  switchButton: { marginTop: 14 },
+  switchText: { color: COLORS.teal, fontSize: 15, textAlign: 'center', fontWeight: '600' },
+  footer: { textAlign: 'center', marginTop: 20, color: COLORS.muted, fontSize: 12 }
+});
+
 function MainApp() {
   return (
     <NavigationContainer>
@@ -192,116 +329,16 @@ function MainApp() {
         <Stack.Screen 
           name="User" 
           component={User}
-          options={{ 
-            title: 'Mi Perfil',
-            headerBackTitle: 'Cerrar sesión'
-          }}
+          options={{ title: 'Mi Perfil', headerBackTitle: 'Cerrar sesión' }}
         />
         <Stack.Screen 
           name="ListaUsuarios" 
           component={ListaUsuariosScreen}
-          options={{ 
-            title: 'Lista de Usuarios',
-            headerBackTitle: 'Volver'
-          }}
+          options={{ title: 'Lista de Usuarios', headerBackTitle: 'Volver' }}
         />
       </Stack.Navigator>
     </NavigationContainer>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#f0f0f5',
-    padding: 20,
-  },
-  card: {
-    width: '100%',
-    maxWidth: 400,
-    padding: 20,
-    backgroundColor: '#fff',
-    borderRadius: 20,
-    shadowColor: '#000',
-    shadowOpacity: 0.2,
-    shadowOffset: { width: 0, height: 2 },
-    shadowRadius: 6,
-    elevation: 3,
-    alignItems: 'center',
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#333',
-    marginBottom: 20,
-    textAlign: 'center',
-  },
-  label: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#333',
-    marginBottom: 5,
-    alignSelf: 'flex-start',
-    width: '100%',
-  },
-  input: {
-    height: 50,
-    width: '100%',
-    borderColor: '#ccc',
-    borderWidth: 1,
-    borderRadius: 10,
-    marginBottom: 15,
-    paddingHorizontal: 15,
-    fontSize: 16,
-    backgroundColor: '#fff',
-  },
-  radioContainer: {
-    flexDirection: 'row',
-    marginBottom: 20,
-    justifyContent: 'space-around',
-    width: '100%',
-  },
-  radioButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 10,
-  },
-  radioCircle: {
-    height: 20,
-    width: 20,
-    borderRadius: 10,
-    borderWidth: 2,
-    borderColor: '#007AFF',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 8,
-  },
-  selectedRb: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    backgroundColor: '#007AFF',
-  },
-  radioText: {
-    fontSize: 16,
-    color: '#333',
-  },
-  buttonContainer: {
-    width: '100%',
-    marginVertical: 10,
-  },
-  switchButton: {
-    marginTop: 20,
-    padding: 10,
-  },
-  switchText: {
-    color: '#007AFF',
-    fontSize: 16,
-    textAlign: 'center',
-    fontWeight: '500',
-  },
-});
 
 export default MainApp;
